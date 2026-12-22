@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recibo de pagamento a autônomo (RPA)</title>
+<meta name="description" content="Preencha, calcule e imprima o recibo de pagamento a autônomo, com INSS, imposto de renda, ISS e o aviso de nota fiscal obrigatória a partir de 2027.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 7 100 93'%3E%3Cg fill='%230E2747'%3E%3Cpath d='M2 10h96v4H2zM6 14h88v7H6zM18 58h13v24H18zM43.5 46h13v36h-13zM69 34h13v48H69zM6 86h88v7H6zM2 93h96v4H2z'/%3E%3C/g%3E%3Cpath fill='%23B08A4A' d='M8 22.5h84v1.4H8zM8 83.5h84v1.4H8z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--navy:#0E2747;--navy2:#1B3556;--mudo:#4A5E78;--bronze:#B08A4A;--bronze-esc:#7A5C28;--bronze-claro:#C9A961;--papel:#FBF8F1;--papel2:#F2EDDF;--fio:#D9CFB8;--fio-esc:#B8A981;--branco:#fff;--erro:#9b2c2c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--navy);font:16px/1.55 Inter,Calibri,Arial,sans-serif;overflow-x:clip}
+.miolo{max-width:1120px;margin:0 auto;padding-inline:max(4vw,16px)}
+h1,h2,h3{font-family:'PT Serif',Cambria,Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,44px)}h2{font-size:24px}h3{font-size:18px}
+p{margin:0}
+.topo{border-top:6px solid var(--bronze);border-bottom:1px solid var(--fio);padding-block:20px}
+.marca{display:flex;align-items:center;gap:16px}
+.marca svg{width:46px;flex:none}
+.nome{display:block;font:600 21px/1.1 Cinzel,Cambria,serif;letter-spacing:.03em}
+.assinatura{display:block;font-size:10.5px;font-weight:500;letter-spacing:.27em;color:var(--navy2);margin-top:5px}
+main{padding-block:36px 56px}
+.abertura{max-width:62ch;margin:10px 0 28px;color:var(--mudo);font-size:17px}
+.quadro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);border:1px solid var(--fio-esc)}
+form{background:var(--branco);padding:28px;display:grid;gap:20px;align-content:start}
+fieldset{border:0;padding:0;margin:0}
+legend,.campo>label{display:block;font-weight:600;font-size:14.5px;margin-bottom:7px;padding:0}
+.alternador{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.alternador legend{grid-column:1/-1}
+.alternador label{position:relative;cursor:pointer}
+.alternador input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.alternador span{display:grid;place-items:center;text-align:center;min-height:46px;height:100%;padding:8px;border:1px solid var(--fio-esc);margin-left:-1px;font-size:14.5px;font-weight:500;line-height:1.25}
+.alternador input:checked+span{background:var(--navy);color:var(--papel);border-color:var(--navy)}
+input:not([type=radio]):not([type=checkbox]),select{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--fio-esc);border-radius:0;background:var(--branco);color:var(--navy);font:500 16px Inter,Calibri,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.moeda{position:relative}.moeda span{position:absolute;left:12px;top:0;bottom:0;display:grid;place-items:center;color:var(--mudo)}
+.moeda input{padding-left:42px!important}
+.destaque input{font-size:26px!important;font-weight:600!important;min-height:60px!important;padding-left:56px!important}.destaque .moeda span{font-size:20px}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.ajuda{font-size:14px;color:var(--mudo);margin-top:6px;line-height:1.45}
+#ajudaMeses,#ajudaHoras{margin-top:-12px}
+.opcao{display:flex;gap:10px;align-items:center;font-size:15px;min-height:28px;margin-top:-8px}
+.opcao input{width:20px;height:20px;accent-color:var(--navy);flex:none}
+details{border-block:1px solid var(--fio)}summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:46px}
+details .campo{margin-bottom:16px}
+button{min-height:46px;padding:10px 18px;border:1px solid var(--navy);background:none;color:var(--navy);font:600 15px Inter,Calibri,Arial,sans-serif;cursor:pointer}
+button:hover{background:var(--papel2)}
+:focus-visible,.alternador input:focus-visible+span{outline:3px solid var(--bronze);outline-offset:2px}
+.resultado{background:var(--navy);color:var(--papel);padding:32px 30px}
+.rotulo{font-size:16px;color:#d8dde5}
+.principal{font:700 clamp(38px,5.6vw,58px)/1.05 'PT Serif',Cambria,Georgia,serif;margin:6px 0 24px;font-variant-numeric:tabular-nums}
+.conta{margin:-14px 0 24px;color:#d8dde5;font-size:16px;font-variant-numeric:tabular-nums}
+.trio{margin:0 0 30px;border-top:1px solid var(--bronze-claro)}
+.trio div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #35496a}
+.trio dt{line-height:1.35}.trio dd{margin:0;flex:none;font-weight:600;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trio .soma{border-bottom-color:var(--bronze-claro)}.trio .soma dt{font-weight:700}.trio .soma dd{font-weight:700;font-size:23px}
+.trio small{display:block;color:#c3cbd7;font-size:13.5px;font-weight:400}
+.resultado h2{font-size:19px;margin-bottom:14px}
+.barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14.5px;margin-bottom:11px;font-variant-numeric:tabular-nums}
+.barra i{grid-column:1/-1;height:9px;background:#2a4265;display:block}.barra i b{display:block;height:100%;background:var(--bronze-claro)}
+.barra:first-child i b{background:var(--papel)}
+.resultado button{border-color:var(--bronze-claro);color:var(--papel);margin-top:14px}.resultado button:hover{background:var(--navy2)}
+#equivalencia{margin-bottom:30px}.rolagem{overflow-x:auto}
+.equivale{font-size:14.5px}.equivale th{text-align:right;font-weight:600;color:#d8dde5;padding:0 0 8px 12px;vertical-align:bottom;line-height:1.3}.equivale th:first-child{text-align:left;padding-left:0}
+.equivale td{border-color:#35496a;padding:9px 0}.equivale td:not(:first-child){text-align:right;white-space:nowrap;font-weight:600;padding-left:12px;font-variant-numeric:tabular-nums}
+.equivale tr.soma td{border-top:1px solid var(--bronze-claro);border-bottom:1px solid var(--bronze-claro);font-size:14.5px;font-weight:700}
+.nota{color:#c3cbd7;font-size:13.5px;line-height:1.45;margin-top:10px}
+.mensagem{font-size:18px}
+#avisos p{border:1px solid var(--bronze);border-top:0;background:var(--papel2);padding:13px 18px;font-size:15px}
+.memoria,.base{margin-top:48px}.memoria h2{margin-bottom:20px}
+.duas{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+.duas h3{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:11px 0;border-bottom:1px solid var(--fio);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;padding-left:14px}
+td small{display:block;color:var(--mudo);font-size:13.5px;line-height:1.45;margin-top:2px}
+tr.soma td{border-top:2px solid var(--navy);border-bottom:0;font-weight:700;font-size:16.5px}
+.base h2:not(:first-child){margin-top:36px}
+.base ul{padding-left:20px;max-width:84ch}.base li{margin:9px 0}
+a{color:var(--bronze-esc);text-underline-offset:3px}
+footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;border-bottom:6px solid var(--bronze)}footer p+p{margin-top:8px}footer p{max-width:90ch}
+@media(max-width:820px){.quadro,.duas{grid-template-columns:minmax(0,1fr)}form{padding:22px 18px}.resultado{padding:26px 18px}}
+@media(max-width:440px){.equivale,.equivale tr.soma td{font-size:13px}.equivale th,.equivale td:not(:first-child){padding-left:8px}.trio dd{font-size:17px}.trio .soma dd{font-size:20px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
+
+/* ---------- Específico do recibo ---------- */
+form h2{font-size:20px;border-bottom:1px solid var(--fio);padding-bottom:7px}form h2:not(:first-child){margin-top:12px}
+.par{align-items:start}.larga{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:440px){.larga{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:821px){.fixo{position:sticky;top:24px}}
+.erro{color:var(--erro);font-size:14px;margin-top:5px;line-height:1.4}
+[aria-invalid=true]{border-color:var(--erro)!important}
+.situacao{border-left:4px solid var(--bronze);background:var(--papel2);padding:11px 14px;font-size:15px;line-height:1.45}
+#pendencias{margin-top:28px}#pendencias h2{margin-bottom:8px}#pendencias ul{margin:0 0 8px;padding-left:20px;font-size:15px}#pendencias li{margin:5px 0}
+#imprimir{background:var(--bronze-claro);color:var(--navy);width:100%;min-height:52px;font-size:16px}#imprimir:hover{background:#d8bb7c}
+#imprimir:disabled{opacity:.5;cursor:not-allowed}
+.titulo-recibo{margin:44px 0 16px}
+.folha{background:#fff;border:1px solid var(--fio-esc);padding:clamp(12px,4vw,42px);max-width:820px;margin-inline:auto;overflow-x:auto}
+.recibo{color:#000;font:13px/1.4 Inter,Calibri,Arial,sans-serif;min-width:520px}
+.recibo table{font-size:inherit;table-layout:fixed;border:1px solid #000}
+.recibo td,.recibo th{border:1px solid #000;padding:6px 9px;text-align:left;font-weight:400;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.recibo td>span:first-child{display:block;font-size:11px;color:#444;line-height:1.3}
+.recibo td>b{display:block;font-weight:600;min-height:1.4em}
+.recibo .c-cod{width:52px}.recibo .c-valor{width:23%}
+.recibo .cab th{font-weight:700;font-size:15px;vertical-align:middle}.recibo .cab td{vertical-align:middle}.recibo .cab b{display:inline}
+.recibo .colunas th{font-weight:600;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.recibo .colunas th:nth-child(n+3),#r-lancamentos td:nth-child(n+3),.recibo .liquido td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#r-lancamentos td{font-weight:400}#r-lancamentos small{color:#444;font-size:11px}
+.recibo .liquido td{font-weight:700;font-size:15px}
+.recibo .bases td{font-size:11px;color:#333}
+.recibo .quitacao td{padding:16px 14px 14px}.recibo .quitacao p{margin-bottom:12px}
+.assina{width:min(72%,400px);margin:52px auto 0;border-top:1px solid #000;padding-top:6px;text-align:center}.assina b,.assina span{display:block}.assina span{font-size:11px}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  .tela{display:none!important}
+  body{background:#fff}main,.miolo{padding:0;margin:0;max-width:none}
+  .folha{border:0;padding:0;max-width:none;overflow:visible}.recibo{min-width:0;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="topo tela">
+  <div class="miolo">
+    <div class="marca">
+      <svg viewBox="0 7 100 93" aria-hidden="true">
+        <g fill="#0E2747"><rect x="2" y="10" width="96" height="4"/><rect x="6" y="14" width="88" height="7"/><rect x="18" y="58" width="13" height="24"/><rect x="43.5" y="46" width="13" height="36"/><rect x="69" y="34" width="13" height="48"/><rect x="6" y="86" width="88" height="7"/><rect x="2" y="93" width="96" height="4"/></g>
+        <g fill="#B08A4A"><rect x="8" y="22.5" width="84" height="1.4"/><rect x="8" y="83.5" width="84" height="1.4"/></g>
+      </svg>
+      <div><span class="nome">LUCIANO VICTOR</span><span class="assinatura">CONSULTORIA ESTRATÉGICA</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="miolo">
+  <div class="tela">
+  <h1>Recibo de pagamento a autônomo</h1>
+  <p class="abertura">Preencha os dados, confira as retenções e imprima o RPA. O imposto de renda e o INSS são calculados pela tabela do mês do pagamento.</p>
+
+  <div class="quadro">
+    <form id="formulario" autocomplete="off" novalidate>
+      <h2>Quem paga</h2>
+      <div class="campo"><label for="empresa">Nome da fonte pagadora</label><input id="empresa" type="text" maxlength="120"></div>
+      <div class="par larga">
+        <div class="campo"><label for="cnpj">CNPJ</label><input id="cnpj" type="text" data-mascara="cnpj" placeholder="00.000.000/0000-00" autocapitalize="characters"><p class="erro" id="erro-cnpj" hidden></p></div>
+        <div class="campo"><label for="contratante">Tipo</label>
+          <select id="contratante">
+            <option value="outro">Empresa, inclusive estatal</option>
+            <option value="estado">Estado ou Distrito Federal</option>
+            <option value="municipio">Município</option>
+            <option value="uniao">União</option>
+          </select></div>
+      </div>
+
+      <h2>Quem recebe</h2>
+      <div class="campo"><label for="nome">Nome do prestador</label><input id="nome" type="text" maxlength="120"></div>
+      <div class="par">
+        <div class="campo"><label for="cpf">CPF</label><input id="cpf" type="text" data-mascara="cpf" inputmode="numeric" placeholder="000.000.000-00"><p class="erro" id="erro-cpf" hidden></p></div>
+        <div class="campo"><label for="nit">NIT, PIS ou Pasep</label><input id="nit" type="text" data-mascara="nit" inputmode="numeric" placeholder="000.00000.00-0"><p class="erro" id="erro-nit" hidden></p></div>
+      </div>
+      <div class="campo"><label for="dependentes">Dependentes no imposto de renda</label><input id="dependentes" type="number" min="0" max="20" step="1" inputmode="numeric" value="0"></div>
+
+      <h2>Serviço e pagamento</h2>
+      <div class="campo"><label for="servicoDescricao">Serviço prestado</label><input id="servicoDescricao" type="text" maxlength="200"></div>
+      <div class="par">
+        <div class="campo"><label for="pagamento">Data do pagamento</label><input id="pagamento" type="date"></div>
+        <div class="campo"><label for="servico">Mês do serviço</label><input id="servico" type="text" data-mascara="mes" inputmode="numeric" placeholder="mm/aaaa"></div>
+      </div>
+      <div class="campo destaque"><label for="valor">Valor bruto do serviço</label><div class="moeda"><span>R$</span><input id="valor" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+      <label class="opcao" id="linhaPreco" hidden><input type="checkbox" id="precoComConsumo"> Este valor já inclui CBS e IBS</label>
+      <div class="par">
+        <div class="campo"><label for="numero">Número do recibo</label><input id="numero" type="text" maxlength="20"></div>
+        <div class="campo"><label for="local">Cidade e UF</label><input id="local" type="text" maxlength="80" placeholder="Cidade - UF"></div>
+      </div>
+
+      <fieldset class="alternador">
+        <legend>O contratante retém ISS?</legend>
+        <label><input type="radio" name="iss" id="issNao" value="nao" checked><span>Não retém</span></label>
+        <label><input type="radio" name="iss" id="issSim" value="sim"><span>Retém</span></label>
+      </fieldset>
+      <div class="campo" id="blocoIss" hidden><label for="issAliquota">Alíquota do município (%)</label><input id="issAliquota" data-moeda inputmode="numeric" value="5,00"></div>
+
+      <h2>Nota fiscal</h2>
+      <div class="campo" id="blocoPerfil" hidden><label for="perfilConsumo">Situação do prestador para CBS e IBS</label>
+        <select id="perfilConsumo">
+          <option value="geral">Contribuinte, alíquota cheia</option>
+          <option value="conselho">Contribuinte, profissão com conselho e redução de 30%</option>
+          <option value="naoContribuinte">Nanoempreendedor, não contribuinte</option>
+        </select>
+        <p class="ajuda" id="ajudaPerfil"></p></div>
+      <p class="situacao" id="situacaoNota"></p>
+      <div class="par larga">
+        <div class="campo" id="blocoCnpjPrestador"><label for="cnpjPrestador">CNPJ do prestador</label><input id="cnpjPrestador" type="text" data-mascara="cnpj" placeholder="00.000.000/0000-00" autocapitalize="characters"><p class="erro" id="erro-cnpjPrestador" hidden></p></div>
+        <div class="campo"><label for="nfse">Número da nota (NFS-e)</label><input id="nfse" type="text" maxlength="50"></div>
+      </div>
+
+      <details>
+        <summary>Situações específicas</summary>
+        <div class="campo"><label for="jaPago">Bruto que esta fonte pagadora já pagou ao prestador neste mês</label><div class="moeda"><span>R$</span><input id="jaPago" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="outrasFontes">Remuneração do mês em outras fontes que já descontaram INSS</label><div class="moeda"><span>R$</span><input id="outrasFontes" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="pensao">Pensão alimentícia judicial paga no mês</label><div class="moeda"><span>R$</span><input id="pensao" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="teto">Teto do INSS</label><div class="moeda"><span>R$</span><input id="teto" data-moeda inputmode="numeric"></div>
+          <p class="ajuda">Altere se já houver um valor oficial mais novo.</p></div>
+      </details>
+      <button type="button" id="limpar">Limpar campos</button>
+    </form>
+
+    <section class="resultado" aria-label="Resultado">
+      <div class="fixo">
+      <div aria-live="polite">
+        <p id="mensagem" class="mensagem" hidden></p>
+        <div id="painel">
+          <p class="rotulo">Valor líquido a receber</p>
+          <p class="principal" id="principal"></p>
+          <dl class="trio" id="trio"></dl>
+          <p class="nota" id="notaIrrf"></p>
+        </div>
+      </div>
+      <div id="pendencias" hidden><h2>Falta conferir</h2><ul id="listaPendencias"></ul></div>
+      <button type="button" id="imprimir">Imprimir ou salvar em PDF</button>
+      <p class="nota">Para o PDF, escolha "Salvar como PDF" no lugar da impressora.</p>
+      </div>
+    </section>
+  </div>
+  <div id="avisos"></div>
+  <h2 class="titulo-recibo">Recibo</h2>
+  </div>
+
+  <div class="folha"><article id="recibo" class="recibo" aria-label="Recibo para impressão">
+    <table>
+      <colgroup><col class="c-cod"><col><col class="c-valor"><col class="c-valor"></colgroup>
+      <tbody>
+        <tr class="cab"><th colspan="3">RECIBO DE PAGAMENTO A AUTÔNOMO (RPA)</th><td>Nº <b id="r-numero"></b></td></tr>
+        <tr><td colspan="4"><span>Fonte pagadora</span><b id="r-empresa"></b></td></tr>
+        <tr><td colspan="2"><span>CNPJ</span><b id="r-cnpj"></b></td><td colspan="2"><span>Mês do serviço</span><b id="r-servico"></b></td></tr>
+        <tr><td colspan="4"><span>Prestador</span><b id="r-nome"></b></td></tr>
+        <tr><td colspan="2"><span>CPF</span><b id="r-cpf"></b></td><td colspan="2"><span>NIT, PIS ou Pasep</span><b id="r-nit"></b></td></tr>
+        <tr id="r-linhaNota" hidden><td colspan="2"><span>CNPJ do prestador</span><b id="r-cnpjPrestador"></b></td><td colspan="2"><span>Nota fiscal (NFS-e)</span><b id="r-nfse"></b></td></tr>
+        <tr><td colspan="4"><span>Serviço prestado</span><b id="r-servicoDescricao"></b></td></tr>
+        <tr class="colunas"><th>Cód.</th><th>Descrição</th><th>Adição (R$)</th><th>Desconto (R$)</th></tr>
+      </tbody>
+      <tbody id="r-lancamentos"></tbody>
+      <tbody>
+        <tr class="liquido"><td colspan="3">Valor líquido a receber</td><td id="r-liquido"></td></tr>
+        <tr class="bases"><td colspan="4" id="r-bases"></td></tr>
+        <tr class="quitacao"><td colspan="4">
+          <p id="r-declaracao"></p>
+          <p id="r-localData"></p>
+          <div class="assina"><b id="r-assinaNome"></b><span id="r-assinaCpf"></span><span>Assinatura do prestador</span></div>
+        </td></tr>
+      </tbody>
+    </table>
+  </article></div>
+
+  <section class="base tela">
+    <h2>Base legal</h2>
+    <ul id="leis"></ul>
+    <h2>O que este recibo não resolve</h2>
+    <ul>
+      <li>A nota fiscal também pode ser exigida pelo município, por causa do ISS, mesmo de quem está dispensado na esfera federal. Consulte a prefeitura.</li>
+      <li>O recibo não substitui a nota fiscal quando ela é obrigatória. Ele comprova o pagamento e as retenções.</li>
+      <li>A contribuição patronal de 20% é devida por quem paga e não aparece no recibo. Ela fica fora do cálculo para entidade beneficente isenta e para empresa do Simples Nacional, que têm regra própria.</li>
+      <li>Ficam fora: transporte de carga ou de passageiros, que tem bases reduzidas, e pagamento feito por pessoa física, que não retém INSS nem imposto de renda.</li>
+      <li>Não há norma expressa sobre CBS e IBS na base do ISS, do INSS e do imposto de renda. O cálculo os deixa fora, porque são cobrados por fora do preço.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="tela"><div class="miolo">
+  <p>Ferramenta informativa. Quem emite o recibo responde pelos dados e pela conferência dos valores. Nada do que você digita sai do seu navegador, e os dados somem ao fechar a aba.</p>
+  <p>Parâmetros legais conferidos em <span id="atualizado"></span>. © Luciano Victor.</p>
+</div></footer>
+
+<script>
+/* Parâmetros legais por vigência. É o ÚNICO arquivo a alterar quando a lei mudar.
+ * Valores monetários em reais e alíquotas em pontos percentuais, sempre como texto,
+ * para não passar por ponto flutuante. Cada vigência vale de `inicio` a `fim` (AAAA-MM). */
+(function (raiz, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica();
+  else raiz.PARAMETROS = fabrica();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const IRRF_2026 = {
+    // Lei nº 11.482/2007, com a redação da Lei nº 15.191/2025. ate: null = sem limite.
+    faixas: [
+      { ate: '2428.80', aliquota: '0', deduzir: '0' },
+      { ate: '2826.65', aliquota: '7.5', deduzir: '182.16' },
+      { ate: '3751.05', aliquota: '15', deduzir: '394.16' },
+      { ate: '4664.68', aliquota: '22.5', deduzir: '675.49' },
+      { ate: null, aliquota: '27.5', deduzir: '908.73' }
+    ],
+    dependente: '189.59',
+    descontoSimplificado: '607.20',
+    // Lei nº 9.250/1995, art. 3º-A (Lei nº 15.270/2025)
+    reducao: { isentoAte: '5000.00', maximo: '312.89', ate: '7350.00', constante: '978.62', fator: '0.133145' },
+    // Lei nº 9.430/1996, art. 67: não se retém imposto igual ou inferior a este valor
+    dispensaAte: '10.00'
+  };
+
+  const INSS_2026 = {
+    teto: '8475.55',          // Portaria Interministerial MPS/MF nº 13/2026
+    salarioMinimo: '1621.00',
+    segurado: '11',           // Lei nº 8.212/1991, arts. 21 e 30, § 4º; Lei nº 10.666/2003, art. 4º
+    patronal: '20'            // Lei nº 8.212/1991, art. 22, III
+  };
+
+  return {
+    atualizadoEm: '2026-12-22',
+    vigencias: [
+      {
+        inicio: '2026-01', fim: '2026-12',
+        inss: INSS_2026,
+        irrf: IRRF_2026,
+        // Ano de teste: recolhimento dispensado a quem cumpre as obrigações acessórias (LC nº 214/2025, art. 348, § 1º)
+        consumo: { cobrado: false },
+        provisorios: []
+      },
+      {
+        inicio: '2027-01', fim: '2027-12',
+        inss: INSS_2026,
+        irrf: IRRF_2026,
+        consumo: {
+          cobrado: true,
+          cbs: '10.4',            // Resolução do Senado nº 61/2026 (10,5%) menos 0,1 p.p. (LC nº 214/2025, art. 347)
+          ibsEstadual: '0.05',    // LC nº 214/2025, art. 344
+          ibsMunicipal: '0.05',
+          reducaoConselho: '30',  // LC nº 214/2025, art. 127
+          redutorCompraPublica: '39.7', // Resolução do Senado nº 61/2026, art. 2º
+          redutorAlcancaIbs: false,     // A Resolução fixa o redutor "sobre as alíquotas da CBS"
+          cbsDestinadaAoEnte: '0'       // LC nº 214/2025, art. 372: até 2028 só o IBS vai para o ente comprador
+        },
+        provisorios: ['O teto do INSS e o salário mínimo de 2027 ainda não foram publicados. O cálculo usa os valores de 2026.']
+      }
+    ]
+  };
+});
+</script>
+<script>
+/* Motor de cálculo. Sem DOM e sem dependências: roda no navegador e no Node.
+ * Todo valor monetário é um BigInt em centavos; alíquotas são frações exatas.
+ * Cada tributo é arredondado uma única vez, ao centavo. */
+(function (raiz, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica();
+  else raiz.Motor = fabrica();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const E8 = 100000000n;
+  const min = (a, b) => (a < b ? a : b);
+  const max = (a, b) => (a > b ? a : b);
+  const pos = (a) => (a > 0n ? a : 0n);
+
+  /** Texto decimal com ponto -> inteiro escalado por 10^casas, sem perda. */
+  function escalar(texto, casas) {
+    const m = /^(\d+)(?:\.(\d+))?$/.exec(String(texto));
+    if (!m || (m[2] || '').length > casas) throw new Error('Número inválido: ' + texto);
+    return BigInt(m[1] + (m[2] || '').padEnd(casas, '0'));
+  }
+  const centavos = (t) => escalar(t, 2);
+  const taxa = (t) => escalar(t, 6); // pontos percentuais x 10^6; valor * taxa / 10^8
+
+  function dividirMeioAcima(n, d) { return (2n * n + d) / (2n * d); }
+  function dividirMeioPar(n, d) {
+    const q = n / d, r2 = 2n * (n % d);
+    return r2 > d || (r2 === d && q % 2n === 1n) ? q + 1n : q;
+  }
+  const percentual = (valor, tx) => dividirMeioAcima(valor * tx, E8);
+
+  function vigencia(parametros, competencia) {
+    const v = parametros.vigencias.find((x) => x.inicio <= competencia && competencia <= x.fim);
+    if (!v) throw new Error('Não há parâmetros para a competência ' + competencia);
+    return v;
+  }
+
+  /* ---------- INSS ---------- */
+  function inssSegurado(remuneracao, v, e) {
+    const teto = e.teto != null ? e.teto : centavos(v.inss.teto);
+    const base = min(remuneracao, pos(teto - e.baseInssOutrasFontes));
+    return { base, valor: percentual(base, taxa(v.inss.segurado)) };
+  }
+
+  /* ---------- IRRF ---------- */
+  function irrf(rendimento, inss, v, e) {
+    const p = v.irrf, r = p.reducao;
+    const deducoesLegais = inss + BigInt(e.dependentes) * centavos(p.dependente) + e.pensao;
+    const simplificado = centavos(p.descontoSimplificado);
+    const usaSimplificado = simplificado > deducoesLegais;
+    const deducao = usaSimplificado ? simplificado : deducoesLegais;
+    const base = pos(rendimento - deducao);
+    const faixa = p.faixas.find((f) => f.ate === null || base <= centavos(f.ate));
+    const tabela = pos(dividirMeioAcima(base * taxa(faixa.aliquota) - centavos(faixa.deduzir) * E8, E8));
+
+    let reducao = 0n;
+    if (rendimento <= centavos(r.isentoAte)) reducao = min(tabela, centavos(r.maximo));
+    else if (rendimento <= centavos(r.ate)) {
+      const fator = escalar(r.fator, 6);
+      reducao = min(tabela, pos(dividirMeioAcima(centavos(r.constante) * 1000000n - rendimento * fator, 1000000n)));
+    }
+    const devido = tabela - reducao;
+    const dispensado = devido > 0n && devido <= centavos(p.dispensaAte);
+    return { deducoesLegais, deducao, usaSimplificado, base, faixa, tabela, reducao, devido, dispensado, valor: dispensado ? 0n : devido };
+  }
+
+  /* ---------- CBS e IBS ---------- */
+  /** Alíquotas efetivas em pontos percentuais x 10^4, arredondadas a 4 casas (meio para o par),
+   *  como na calculadora oficial da Receita Federal. */
+  function aliquotasConsumo(v, e) {
+    const c = v.consumo;
+    if (!c.cobrado || e.perfilConsumo === 'naoContribuinte') return null;
+    const publico = e.contratante !== 'outro';
+    const reducao = e.perfilConsumo === 'conselho' ? taxa(c.reducaoConselho) : 0n;
+    const efetiva = (nominal, comRedutor) => {
+      const redutor = comRedutor ? taxa(c.redutorCompraPublica) : 0n;
+      return dividirMeioPar(taxa(nominal) * (E8 - reducao) * (E8 - redutor), E8 * E8 * 100n);
+    };
+    const cbs = efetiva(c.cbs, publico);
+    const uf = efetiva(c.ibsEstadual, publico && c.redutorAlcancaIbs);
+    const mun = efetiva(c.ibsMunicipal, publico && c.redutorAlcancaIbs);
+    const total = cbs + uf + mun;
+    // LC nº 214/2025, arts. 372 e 473: na compra pública, o IBS vai para o ente comprador e a
+    // CBS acompanha na proporção da transição. O total não se altera.
+    const cbsCedida = dividirMeioPar(cbs * taxa(c.cbsDestinadaAoEnte), E8);
+    const destino = {
+      uniao: [total, 0n, 0n],
+      estado: [cbs - cbsCedida, uf + mun + cbsCedida, 0n],
+      municipio: [cbs - cbsCedida, 0n, uf + mun + cbsCedida],
+      outro: [cbs, uf, mun]
+    }[e.contratante];
+    return { cbs: destino[0], ibsEstadual: destino[1], ibsMunicipal: destino[2], total };
+  }
+
+  function consumo(base, v, e) {
+    const a = aliquotasConsumo(v, e);
+    const zero = { base, aliquotas: null, cbs: 0n, ibsEstadual: 0n, ibsMunicipal: 0n, total: 0n };
+    if (!a) return zero;
+    const valor = (al) => dividirMeioPar(base * al, 1000000n);
+    const r = { base, aliquotas: a, cbs: valor(a.cbs), ibsEstadual: valor(a.ibsEstadual), ibsMunicipal: valor(a.ibsMunicipal) };
+    r.total = r.cbs + r.ibsEstadual + r.ibsMunicipal;
+    return r;
+  }
+
+  /* ---------- Entrada ---------- */
+  function normalizar(entrada) {
+    const e = Object.assign({
+      dependentes: 0, pensao: 0n, baseInssOutrasFontes: 0n, jaPagoNoMes: 0n, teto: null,
+      iss: { modo: 'nenhum' }, contratante: 'estado', perfilConsumo: 'conselho'
+    }, entrada);
+    if (!Number.isInteger(e.dependentes) || e.dependentes < 0) throw new Error('Número de dependentes inválido');
+    if (!['uniao', 'estado', 'municipio', 'outro'].includes(e.contratante)) throw new Error('Contratante inválido');
+    if (!['conselho', 'geral', 'naoContribuinte'].includes(e.perfilConsumo)) throw new Error('Perfil de CBS e IBS inválido');
+    if (e.iss.modo === 'fixo' && (!Number.isInteger(e.iss.meses) || e.iss.meses < 1)) throw new Error('Número de meses inválido');
+    return e;
+  }
+
+  /** Parcela mensal da taxa anual, arredondada para cima para que a soma cubra a taxa. */
+  function provisaoIss(e) {
+    if (e.iss.modo !== 'fixo') return 0n;
+    const m = BigInt(e.iss.meses);
+    return (e.iss.anual + m - 1n) / m;
+  }
+
+  /* ---------- Do bruto ao líquido ---------- */
+  function calcular(bruto, entrada, parametros) {
+    const e = normalizar(entrada);
+    const v = vigencia(parametros, e.competencia);
+
+    // Lei nº 7.713/1988, art. 7º, § 1º: pagamentos do mesmo contratante no mês são somados
+    const antes = inssSegurado(e.jaPagoNoMes, v, e);
+    const total = inssSegurado(e.jaPagoNoMes + bruto, v, e);
+    const irAntes = irrf(e.jaPagoNoMes, antes.valor, v, e);
+    const irTotal = irrf(e.jaPagoNoMes + bruto, total.valor, v, e);
+    const inss = total.valor - antes.valor;
+    const ir = pos(irTotal.valor - irAntes.valor);
+
+    const issRetido = e.iss.modo === 'percentual' ? percentual(bruto, e.iss.aliquota) : 0n;
+    const provisao = provisaoIss(e);
+    const cons = consumo(bruto - issRetido, v, e);
+    const patronal = percentual(bruto, taxa(v.inss.patronal));
+    const descontos = inss + ir + issRetido;
+    const honorarioRecebido = bruto - descontos;
+
+    return {
+      bruto, vigencia: v,
+      inss: { valor: inss, base: total.base - antes.base, noTeto: total.base < e.jaPagoNoMes + bruto },
+      irrf: Object.assign({}, irTotal, { rendimento: e.jaPagoNoMes + bruto, inssDeduzido: total.valor, retidoAntes: irAntes.valor, valor: ir }),
+      issRetido, provisaoIss: provisao, descontos,
+      honorarioRecebido,                                   // o que sobra do bruto após as retenções
+      liquidoFinal: honorarioRecebido - provisao,          // livre, já separada a parcela do ISS anual
+      consumo: cons,
+      deposito: honorarioRecebido + cons.total,            // CBS/IBS transitam pela conta e são recolhidos pelo consultor
+      patronal,
+      gastoTotal: bruto + patronal,                        // honorário mais INSS patronal, sem CBS e IBS
+      custoContratante: bruto + cons.total + patronal,
+      abaixoDoMinimo: e.baseInssOutrasFontes + e.jaPagoNoMes + bruto < centavos(v.inss.salarioMinimo)
+    };
+  }
+
+  /* ---------- Do líquido ao bruto ---------- */
+  /** Menor bruto cujo líquido final é igual ao desejado. */
+  function brutoParaLiquido(liquido, entrada, parametros) {
+    const e = normalizar(entrada);
+    if (liquido <= 0n) throw new Error('Informe um líquido maior que zero');
+    const f = (b) => calcular(b, e, parametros).liquidoFinal;
+
+    // O líquido não cresce de forma estrita: arredondar cada tributo ao centavo o faz oscilar um
+    // ou dois centavos, e a dispensa de retenção até R$ 10,00 o faz cair uma vez, ao ser superada.
+    // A busca binária ignora a dispensa e chega à vizinhança; a varredura para trás encontra o
+    // primeiro bruto que atende. Fora da faixa da dispensa, a oscilação cabe em poucos centavos.
+    const semDispensa = {
+      vigencias: parametros.vigencias.map((x) => Object.assign({}, x, { irrf: Object.assign({}, x.irrf, { dispensaAte: '0' }) }))
+    };
+    const g = (b) => calcular(b, e, semDispensa).liquidoFinal;
+    let lo = 0n, hi = liquido + provisaoIss(e) + 100000n;
+    while (g(hi) < liquido) hi *= 2n;
+    while (lo < hi) { const m = (lo + hi) / 2n; if (g(m) >= liquido) hi = m; else lo = m + 1n; }
+    const devido = (b) => calcular(b, e, parametros).irrf.devido;
+    const limite = centavos(vigencia(parametros, e.competencia).irrf.dispensaAte);
+    const pertoDaDispensa = devido(lo) > 0n && devido(max(1n, lo - 3000n)) <= limite;
+    const inicio = max(1n, lo - (pertoDaDispensa ? 3000n : 50n));
+    for (let b = inicio; b < lo; b++) if (f(b) >= liquido) return b;
+    return lo;
+  }
+
+  /** Bruto contido em um preço que já inclui CBS e IBS. */
+  function brutoDePrecoComConsumo(preco, entrada, parametros) {
+    let lo = 0n, hi = preco;
+    const f = (b) => b + calcular(b, entrada, parametros).consumo.total;
+    while (lo < hi) { const m = (lo + hi + 1n) / 2n; if (f(m) <= preco) lo = m; else hi = m - 1n; }
+    return lo;
+  }
+
+  /* ---------- Honorário por hora ---------- */
+  /* As horas do mês vêm em centésimos: 87,5 horas = 8750n. */
+  const mensalDeHoras = (valorHora, horas) => dividirMeioAcima(valorHora * horas, 100n);
+  const porHora = (valorMensal, horas) => dividirMeioAcima(valorMensal * 100n, horas);
+
+  /** Menor valor bruto por hora, em centavos inteiros, que garante o líquido mensal desejado.
+   *  O contrato fixa o valor da hora, então o bruto do mês tem de ser hora x quantidade. */
+  function brutoHoraParaLiquido(liquido, horas, entrada, parametros) {
+    if (horas <= 0n) throw new Error('Informe as horas do mês');
+    const b = brutoParaLiquido(liquido, entrada, parametros);
+    let h = max(1n, b * 100n / horas);
+    while (calcular(mensalDeHoras(h, horas), entrada, parametros).liquidoFinal < liquido) h++;
+    return h;
+  }
+
+  return { escalar, centavos, taxa, vigencia, irrf, normalizar, calcular, brutoParaLiquido, brutoDePrecoComConsumo, mensalDeHoras, porHora, brutoHoraParaLiquido };
+});
+</script>
+<script>
+/* Regras próprias do recibo: documentos, valor por extenso, nota fiscal e montagem do cálculo.
+ * Sem DOM. Os tributos vêm de motor.js e parametros.js, idênticos aos da calculadora. */
+(function (raiz, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./motor.js'));
+  else raiz.RPA = fabrica(raiz.Motor);
+})(typeof self !== 'undefined' ? self : this, function (M) {
+  'use strict';
+
+  /* Decreto nº 12.955/2026, art. 115, § 3º: pessoa física contribuinte emite nota a partir de 2027.
+   * Ato Conjunto RFB/CGIBS nº 6/2026: nanoempreendedor dispensado até o fim de 2028. */
+  const NOTA = { obrigatoriaDesde: '2027-01', dispensaNanoAte: '2028-12' };
+
+  /* ---------- Documentos ---------- */
+  const digitos = (s) => String(s).replace(/\D/g, '');
+  const repetido = (s) => /^(.)\1*$/.test(s);
+  /** Dígito verificador por módulo 11. Letras valem o código ASCII menos 48 (CNPJ alfanumérico). */
+  function dv(texto, pesos) {
+    const soma = pesos.reduce((s, p, i) => s + (texto.charCodeAt(i) - 48) * p, 0);
+    return soma % 11 < 2 ? 0 : 11 - (soma % 11);
+  }
+  const PESOS_CNPJ = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  function cpfValido(s) {
+    const d = digitos(s);
+    if (d.length !== 11 || repetido(d)) return false;
+    return dv(d, [10, 9, 8, 7, 6, 5, 4, 3, 2]) === +d[9] && dv(d, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]) === +d[10];
+  }
+  const limparCnpj = (s) => String(s).toUpperCase().replace(/[^0-9A-Z]/g, '');
+  function cnpjValido(s) {
+    const c = limparCnpj(s);
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(c) || repetido(c)) return false;
+    return dv(c, PESOS_CNPJ.slice(1)) === +c[12] && dv(c, PESOS_CNPJ) === +c[13];
+  }
+  /** NIT, PIS, Pasep e NIS têm o mesmo dígito verificador. */
+  function nitValido(s) {
+    const d = digitos(s);
+    return d.length === 11 && !repetido(d) && dv(d, [3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) === +d[10];
+  }
+
+  /* ---------- Máscaras ---------- */
+  /** Encaixa os caracteres no molde, parando quando eles acabam. */
+  function encaixar(texto, molde) {
+    let r = '', i = 0;
+    for (const m of molde) {
+      if (i >= texto.length) break;
+      r += m === '#' ? texto[i++] : m;
+    }
+    return r;
+  }
+  const mascaras = {
+    cpf: (s) => encaixar(digitos(s), '###.###.###-##'),
+    cnpj: (s) => encaixar(limparCnpj(s), '##.###.###/####-##'),
+    nit: (s) => encaixar(digitos(s), '###.#####.##-#'),
+    mes: (s) => encaixar(digitos(s), '##/####')
+  };
+  /** "12/2026" -> "2026-12"; null se incompleto ou inexistente. */
+  function lerMes(s) {
+    const m = /^(0[1-9]|1[0-2])\/(\d{4})$/.exec(s);
+    return m ? m[2] + '-' + m[1] : null;
+  }
+
+  /* ---------- Valor por extenso ---------- */
+  const ATE19 = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  const DEZENAS = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  const CENTENAS = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  function ate999(n) {
+    if (n === 100) return 'cem';
+    const r = n % 100, p = [CENTENAS[Math.floor(n / 100)]];
+    if (r < 20) p.push(ATE19[r]); else p.push(DEZENAS[Math.floor(r / 10)], ATE19[r % 10]);
+    return p.filter(Boolean).join(' e ');
+  }
+  function inteiroPorExtenso(n) {
+    const grupos = [[1000000000, 'bilhão', 'bilhões'], [1000000, 'milhão', 'milhões'], [1000, 'mil', 'mil'], [1, '', '']];
+    const partes = [];
+    let resto = n;
+    for (const [tamanho, um, varios] of grupos) {
+      const g = Math.floor(resto / tamanho);
+      resto %= tamanho;
+      if (g) partes.push({ g, texto: tamanho === 1000 && g === 1 ? 'mil' : (ate999(g) + ' ' + (g === 1 ? um : varios)).trim() });
+    }
+    return partes.reduce((t, p, i) => {
+      if (!i) return p.texto;
+      const comE = i === partes.length - 1 && (p.g < 100 || p.g % 100 === 0);
+      return t + (comE ? ' e ' : ' ') + p.texto;
+    }, '');
+  }
+  function extenso(centavos) {
+    const reais = Number(centavos / 100n), cent = Number(centavos % 100n), p = [];
+    if (reais) p.push(inteiroPorExtenso(reais) + (reais >= 1000000 && reais % 1000000 === 0 ? ' de' : '') + (reais === 1 ? ' real' : ' reais'));
+    if (cent) p.push(ate999(cent) + (cent === 1 ? ' centavo' : ' centavos'));
+    return p.join(' e ') || 'zero real';
+  }
+
+  /* ---------- Nota fiscal ---------- */
+  /** 'antes': a obrigação federal ainda não vale; 'obrigatoria'; 'dispensada'; 'conferir': dispensa vencida. */
+  function situacaoNota(servico, perfilConsumo) {
+    if (servico < NOTA.obrigatoriaDesde) return 'antes';
+    if (perfilConsumo !== 'naoContribuinte') return 'obrigatoria';
+    return servico <= NOTA.dispensaNanoAte ? 'dispensada' : 'conferir';
+  }
+
+  /* ---------- Cálculo do recibo ---------- */
+  /** INSS e IRRF seguem o mês do pagamento; CBS, IBS e nota fiscal seguem o mês do serviço.
+   *  `valor` é o honorário bruto ou, com `precoComConsumo`, o preço que já inclui CBS e IBS. */
+  function calcularRecibo(d, parametros) {
+    const comum = {
+      contratante: d.contratante, dependentes: d.dependentes, pensao: d.pensao, teto: d.teto,
+      baseInssOutrasFontes: d.baseInssOutrasFontes, jaPagoNoMes: d.jaPagoNoMes,
+      iss: d.issAliquota == null ? { modo: 'nenhum' } : { modo: 'percentual', aliquota: d.issAliquota }
+    };
+    const doPagamento = Object.assign({}, comum, { competencia: d.pagamento, perfilConsumo: 'naoContribuinte' });
+    const doServico = Object.assign({}, comum, { competencia: d.servico, perfilConsumo: d.perfilConsumo });
+    // Serviço anterior à primeira vigência conhecida é anterior à CBS e ao IBS.
+    const temConsumo = d.servico >= parametros.vigencias[0].inicio;
+    const bruto = temConsumo && d.precoComConsumo ? M.brutoDePrecoComConsumo(d.valor, doServico, parametros) : d.valor;
+    const r = M.calcular(bruto, doPagamento, parametros);
+    const consumo = temConsumo ? M.calcular(bruto, doServico, parametros).consumo : r.consumo;
+    return Object.assign({}, r, {
+      consumo,
+      recebido: r.honorarioRecebido + consumo.total,
+      nota: situacaoNota(d.servico, d.perfilConsumo)
+    });
+  }
+
+  return { NOTA, cpfValido, cnpjValido, nitValido, mascaras, lerMes, extenso, situacaoNota, calcularRecibo };
+});
+</script>
+<script>
+/* Interface: lê os campos, chama o cálculo e preenche o recibo. Nenhuma regra tributária fica aqui. */
+(function () {
+  'use strict';
+  const P = window.PARAMETROS, M = window.Motor, RPA = window.RPA;
+  const $ = (id) => document.getElementById(id);
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const CAMARA = 'https://www2.camara.leg.br/legin/fed/';
+  const LEIS = [
+    ['Comprovante ao autônomo', 'Decreto nº 3.048/1999, art. 216, XII: quem paga deve fornecer comprovante com a remuneração, o desconto e o número de inscrição no INSS.', CAMARA + 'decret/1999/decreto-3048-6-maio-1999-368532-normaatualizada-pe.html'],
+    ['INSS', 'Lei nº 8.212/1991, arts. 21, 28 e 30, § 4º, e Lei nº 10.666/2003, art. 4º: 11% retidos por quem paga, até o teto.', CAMARA + 'lei/2003/lei-10666-8-maio-2003-496649-normaatualizada-pl.html'],
+    ['Imposto de renda na fonte', 'Lei nº 7.713/1988, art. 7º, e Lei nº 9.250/1995, arts. 3º-A e 4º: tabela progressiva, deduções, desconto simplificado e a redução criada pela Lei nº 15.270/2025.', 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026'],
+    ['Dispensa de retenção', 'Lei nº 9.430/1996, art. 67: não se retém imposto de renda de até R$ 10,00.', CAMARA + 'lei/1996/lei-9430-27-dezembro-1996-367738-normaatualizada-pl.html'],
+    ['ISS', 'Lei Complementar nº 116/2003, arts. 6º a 8º-A: alíquota entre 2% e 5%, retida quando a lei do município determina.', CAMARA + 'leicom/2003/leicomplementar-116-31-julho-2003-492028-normaatualizada-pl.html'],
+    ['Nota fiscal a partir de 2027', 'Lei Complementar nº 214/2025, arts. 21 e 60, e Decreto nº 12.955/2026, arts. 105, 112 e 115: a pessoa física contribuinte de CBS e IBS se inscreve no CNPJ e emite nota.', CAMARA + 'decret/2026/decreto-12955-29-abril-2026-799019-normaatualizada-pe.html'],
+    ['Dispensa do nanoempreendedor', 'Ato Conjunto RFB/CGIBS nº 6/2026: sem CNPJ e sem nota até 31 de dezembro de 2028.', 'https://cgibs.gov.br/upload/arquivos/202608/28193542-ade-rfb-cgibs-n-6-28-8-2026-com-paragrafo-unico-assinado.pdf']
+  ];
+  const PERFIL = {
+    conselho: 'Administradores, advogados, arquitetos, contadores, economistas, engenheiros, estatísticos e outras da lista do art. 127 da Lei Complementar nº 214/2025.',
+    geral: 'Quem presta serviço de forma habitual ou profissional e não se enquadra nas outras duas opções.',
+    naoContribuinte: 'Receita anual inferior a R$ 55 mil em 2027, atividade permitida ao MEI e sem ser MEI. Quem optou por pagar CBS e IBS não entra aqui.'
+  };
+  const NOTA = {
+    antes: 'Serviço anterior a 2027: a obrigação federal ainda não vale para pessoa física. Informe a nota se o município exigir.',
+    obrigatoria: 'Nota fiscal obrigatória. O prestador precisa de CNPJ de pessoa física e deve emitir a NFS-e. O recibo não a substitui.',
+    dispensada: 'Nota fiscal e CNPJ dispensados na esfera federal até 31 de dezembro de 2028. Informe a nota se o município exigir.',
+    conferir: 'A dispensa federal conhecida terminou em 31 de dezembro de 2028. Confira a regra atual.'
+  };
+
+  /* ---------- Formatação ---------- */
+  const milhar = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const numero = (c) => { const s = String(c).padStart(3, '0'); return milhar(s.slice(0, -2)) + ',' + s.slice(-2); };
+  const reais = (c) => 'R$\u00a0' + numero(c);
+  const pct = (t) => String(t).replace('.', ',') + '%';
+  const texto = (id) => $(id).value.trim().replace(/\s+/g, ' ');
+  const lerMoeda = (id) => BigInt($(id).value.replace(/\D/g, '') || '0');
+  const dataLonga = (iso) => { const [a, m, d] = iso.split('-').map(Number); return (d === 1 ? '1º' : d) + ' de ' + MESES[m - 1] + ' de ' + a; };
+  const cel = (tag, t, filhos) => { const x = document.createElement(tag); if (t != null) x.textContent = t; (filhos || []).forEach((f) => x.append(f)); return x; };
+  const vigente = (mes) => P.vigencias.find((v) => v.inicio <= mes && mes <= v.fim);
+
+  /* ---------- Leitura ---------- */
+  function ler() {
+    const dep = parseInt($('dependentes').value, 10);
+    return {
+      valor: lerMoeda('valor'), pagamento: $('pagamento').value.slice(0, 7), servico: RPA.lerMes($('servico').value),
+      perfilConsumo: $('perfilConsumo').value, contratante: $('contratante').value,
+      dependentes: Number.isNaN(dep) ? 0 : Math.min(20, Math.max(0, dep)), pensao: lerMoeda('pensao'),
+      baseInssOutrasFontes: lerMoeda('outrasFontes'), jaPagoNoMes: lerMoeda('jaPago'), teto: lerMoeda('teto') || null,
+      issAliquota: $('issSim').checked ? lerMoeda('issAliquota') * 10000n : null,
+      precoComConsumo: !$('linhaPreco').hidden && $('precoComConsumo').checked
+    };
+  }
+
+  /** Motivo que impede o cálculo, ou null. */
+  function impedimento(d) {
+    const ultima = P.vigencias[P.vigencias.length - 1].fim;
+    if (!d.valor) return 'Informe o valor bruto para ver o cálculo.';
+    if (!d.pagamento) return 'Informe a data do pagamento.';
+    if (!vigente(d.pagamento)) return 'Não há tabela de INSS e de imposto de renda cadastrada para a data do pagamento. O recibo aceita pagamentos de ' + P.vigencias[0].inicio.slice(0, 4) + ' a ' + ultima.slice(0, 4) + '.';
+    if (!d.servico) return 'Informe o mês do serviço no formato mm/aaaa.';
+    if (d.servico > ultima) return 'Não há regra de CBS e IBS cadastrada para o mês do serviço.';
+    if (d.valor > 100000000000n) return 'O valor informado é alto demais. Confira os dígitos.';
+    if (d.issAliquota !== null && (d.issAliquota < 2000000n || d.issAliquota > 5000000n)) return 'A alíquota de ISS fica entre 2% e 5%. Confira o valor informado.';
+    return null;
+  }
+
+  /* ---------- Documentos ---------- */
+  const DOCUMENTOS = { cnpj: [RPA.cnpjValido, 18, 'CNPJ'], cpf: [RPA.cpfValido, 14, 'CPF'], nit: [RPA.nitValido, 14, 'NIT'], cnpjPrestador: [RPA.cnpjValido, 18, 'CNPJ'] };
+  /** Mostra o erro quando o número está completo, ou incompleto depois de sair do campo. */
+  function conferirDocumentos() {
+    for (const [id, [valido, tamanho, nome]] of Object.entries(DOCUMENTOS)) {
+      const c = $(id), incompleto = c.value.length < tamanho;
+      const errado = c.value !== '' && !valido(c.value) && !(incompleto && document.activeElement === c);
+      $('erro-' + id).hidden = !errado;
+      $('erro-' + id).textContent = incompleto ? nome + ' incompleto.' : nome + ' inválido. Confira os números.';
+      c.setAttribute('aria-invalid', errado); c.setAttribute('aria-describedby', 'erro-' + id);
+    }
+  }
+
+  /* ---------- Desenho ---------- */
+  function notaIrrf(r, d) {
+    const i = r.irrf, p = [];
+    p.push('Imposto de renda: base de ' + reais(i.base) + (i.usaSimplificado ? ', com o desconto simplificado de ' : ', após deduções de ') + reais(i.deducao) + '.');
+    if (i.reducao > 0n) p.push('Redução da Lei nº 15.270/2025: ' + reais(i.reducao) + '.');
+    if (i.dispensado) p.push('Retenção dispensada, por não passar de R$ 10,00.');
+    if (d.jaPagoNoMes > 0n) p.push('Cálculo sobre a soma do mês, menos ' + reais(i.retidoAntes) + ' já retidos.');
+    return p.join(' ');
+  }
+
+  function lancamentos(r, d) {
+    const v = r.vigencia, linha = (cod, nome, nota, mais, menos) => {
+      const n = cel('td', nome); if (nota) n.append(cel('small', nota));
+      return cel('tr', null, [cel('td', cod), n, cel('td', mais == null ? '' : numero(mais)), cel('td', menos == null ? '' : numero(menos))]);
+    };
+    return [
+      linha('002', 'Remuneração de autônomo', '', r.bruto),
+      r.consumo.total > 0n && linha('', 'CBS e IBS destacados na nota fiscal', 'A recolher pelo prestador', r.consumo.total),
+      linha('013', 'INSS', pct(v.inss.segurado) + ' sobre ' + reais(r.inss.base) + (r.inss.noTeto ? ', limitado ao teto' : ''), null, r.inss.valor),
+      linha('014', 'Imposto de renda retido na fonte', '', null, r.irrf.valor),
+      d.issAliquota !== null && linha('', 'ISS retido', pct((Number(d.issAliquota) / 1e6).toFixed(2)) + ' sobre a remuneração', null, r.issRetido)
+    ].filter(Boolean);
+  }
+
+  function desenharValores(r, d) {
+    $('principal').textContent = reais(r.recebido);
+    const trio = [
+      ['Valor bruto', d.precoComConsumo ? 'Sem CBS e IBS' : '', r.bruto],
+      ['INSS retido', r.inss.noTeto ? 'Limitado ao teto' : '', r.inss.valor],
+      ['Imposto de renda retido', '', r.irrf.valor],
+      d.issAliquota !== null && ['ISS retido', '', r.issRetido],
+      r.consumo.total > 0n && ['CBS e IBS da nota', 'Entram no pagamento, e o prestador recolhe', r.consumo.total],
+      ['INSS patronal', pct(r.vigencia.inss.patronal) + ', custo de quem paga, fora do recibo', r.patronal]
+    ].filter(Boolean);
+    $('trio').replaceChildren(...trio.map(([t, s, x]) => cel('div', null, [cel('dt', t, s ? [cel('small', s)] : []), cel('dd', reais(x))])));
+    $('notaIrrf').textContent = notaIrrf(r, d);
+    $('r-lancamentos').replaceChildren(...lancamentos(r, d));
+    $('r-liquido').textContent = reais(r.recebido);
+    $('r-bases').textContent = 'Base do INSS: ' + reais(r.inss.base) + '. Base do imposto de renda' + (d.jaPagoNoMes > 0n ? ', somados os pagamentos do mês' : '') + ': ' + reais(r.irrf.base) + '. Dependentes: ' + d.dependentes + '.';
+    $('r-declaracao').textContent = 'Recebi de ' + (texto('empresa') || '____________________') + ' a importância líquida de ' + reais(r.recebido) + ' (' + RPA.extenso(r.recebido) + '), pelo serviço descrito acima.';
+  }
+
+  function reciboSemValores() {
+    const vazia = (cod, nome) => cel('tr', null, [cel('td', cod), cel('td', nome), cel('td'), cel('td')]);
+    $('r-lancamentos').replaceChildren(vazia('002', 'Remuneração de autônomo'), vazia('013', 'INSS'), vazia('014', 'Imposto de renda retido na fonte'));
+    for (const id of ['r-liquido', 'r-bases', 'r-declaracao']) $(id).textContent = '';
+  }
+
+  function desenharDados(d, nota) {
+    for (const id of ['numero', 'empresa', 'cnpj', 'nome', 'cpf', 'nit', 'servicoDescricao', 'servico', 'cnpjPrestador', 'nfse']) $('r-' + id).textContent = texto(id);
+    $('r-linhaNota').hidden = nota !== 'obrigatoria' && !texto('nfse') && !texto('cnpjPrestador');
+    const data = $('pagamento').value;
+    $('r-localData').textContent = [texto('local'), data && dataLonga(data)].filter(Boolean).join(', ') + (data ? '.' : '');
+    $('r-assinaNome').textContent = texto('nome');
+    $('r-assinaCpf').textContent = texto('cpf') && 'CPF ' + texto('cpf');
+  }
+
+  function pendencias(nota) {
+    const faltam = [['empresa', 'Nome da fonte pagadora'], ['cnpj', 'CNPJ da fonte pagadora'], ['nome', 'Nome do prestador'], ['cpf', 'CPF do prestador'],
+      ['nit', 'NIT, PIS ou Pasep, exigido no comprovante'], ['servicoDescricao', 'Descrição do serviço'], ['local', 'Cidade e UF']];
+    if (nota === 'obrigatoria') faltam.push(['nfse', 'Número da nota fiscal, obrigatória neste caso'], ['cnpjPrestador', 'CNPJ do prestador']);
+    const lista = faltam.filter(([id]) => !texto(id) || (DOCUMENTOS[id] && !DOCUMENTOS[id][0](texto(id))))
+      .map(([id, t]) => (texto(id) ? t.split(',')[0] + ': número inválido' : t));
+    $('pendencias').hidden = !lista.length;
+    $('listaPendencias').replaceChildren(...lista.map((t) => cel('li', t)));
+  }
+
+  function avisos(r, d) {
+    const a = [];
+    if (d.teto === null || d.teto === M.centavos(r.vigencia.inss.teto)) a.push(...r.vigencia.provisorios);
+    if (r.abaixoDoMinimo) a.push('A remuneração do mês fica abaixo do salário mínimo de ' + reais(M.centavos(r.vigencia.inss.salarioMinimo)) + '. O prestador precisa complementar a contribuição ao INSS para o mês contar (Lei nº 10.666/2003, art. 5º).');
+    if (d.servico > d.pagamento) a.push('O mês do serviço é posterior ao do pagamento. Confira se é um adiantamento.');
+    return a;
+  }
+
+  /* ---------- Ciclo ---------- */
+  function atualizar() {
+    const mesServico = RPA.lerMes($('servico').value), v = mesServico && vigente(mesServico);
+    const de2027 = !!mesServico && mesServico >= RPA.NOTA.obrigatoriaDesde;
+    $('blocoPerfil').hidden = !de2027;
+    $('ajudaPerfil').textContent = PERFIL[$('perfilConsumo').value];
+    $('linhaPreco').hidden = !(v && v.consumo.cobrado) || $('perfilConsumo').value === 'naoContribuinte';
+    $('blocoIss').hidden = !$('issSim').checked;
+    const d = ler(), nota = mesServico ? RPA.situacaoNota(mesServico, d.perfilConsumo) : null;
+    $('situacaoNota').hidden = !nota;
+    $('situacaoNota').textContent = nota ? NOTA[nota] : '';
+
+    const motivo = impedimento(d);
+    $('painel').hidden = !!motivo; $('mensagem').hidden = !motivo; $('mensagem').textContent = motivo || '';
+    $('imprimir').disabled = !!motivo;
+    desenharDados(d, nota); pendencias(nota); conferirDocumentos();
+    if (motivo) { reciboSemValores(); $('avisos').replaceChildren(); } else {
+      const r = RPA.calcularRecibo(d, P);
+      desenharValores(r, d);
+      $('avisos').replaceChildren(...avisos(r, d).map((t) => cel('p', t)));
+    }
+    guardar();
+  }
+
+  /* Os campos sobrevivem a um recarregamento da página, só nesta aba. */
+  const campos = [...$('formulario').querySelectorAll('input,select')];
+  const caixa = (c) => c.type === 'radio' || c.type === 'checkbox';
+  function guardar() { try { sessionStorage.setItem('rpa', JSON.stringify(campos.map((c) => [c.id, caixa(c) ? c.checked : c.value]))); } catch (_) { /* sem armazenamento */ } }
+  function recuperar() {
+    try { (JSON.parse(sessionStorage.getItem('rpa')) || []).forEach(([id, x]) => { const c = $(id); if (c) { if (caixa(c)) c.checked = x; else c.value = x; } }); } catch (_) { /* sem armazenamento */ }
+  }
+  function tetoLegal() { const v = vigente($('pagamento').value.slice(0, 7)); if (v) $('teto').value = numero(M.centavos(v.inss.teto)); }
+  const mesDaData = () => { const [a, m] = $('pagamento').value.split('-'); return m ? m + '/' + a : ''; };
+  let mesSugerido = '';
+  function sugerirMes() { if ($('servico').value === mesSugerido) $('servico').value = mesDaData(); mesSugerido = mesDaData(); }
+  function iniciar() {
+    const h = new Date(), dois = (n) => String(n).padStart(2, '0');
+    $('pagamento').value = h.getFullYear() + '-' + dois(h.getMonth() + 1) + '-' + dois(h.getDate());
+    $('servico').value = mesSugerido = mesDaData();
+    tetoLegal();
+  }
+
+  /** Aplica a máscara sem jogar o cursor para o fim quando se edita no meio. */
+  function mascarar(c) {
+    const util = /[0-9A-Za-z]/g, antes = (c.value.slice(0, c.selectionStart).match(util) || []).length;
+    c.value = RPA.mascaras[c.dataset.mascara](c.value);
+    let i = 0, n = 0;
+    while (i < c.value.length && n < antes) if (/[0-9A-Z]/.test(c.value[i++])) n++;
+    if (document.activeElement === c) c.setSelectionRange(i, i);
+  }
+
+  /* ---------- Início ---------- */
+  $('leis').replaceChildren(...LEIS.map(([t, x, u]) => { const l = cel('a', 'Ver o texto'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; return cel('li', null, [cel('strong', t + '. '), x + ' ', l]); }));
+  $('atualizado').textContent = dataLonga(P.atualizadoEm);
+
+  $('formulario').addEventListener('input', (ev) => {
+    const c = ev.target;
+    if (c.dataset.moeda !== undefined) { const x = c.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 15); c.value = x ? numero(BigInt(x)) : ''; }
+    if (c.dataset.mascara) mascarar(c);
+    if (c.id === 'pagamento') { sugerirMes(); tetoLegal(); }
+    atualizar();
+  });
+  $('formulario').addEventListener('focusout', () => setTimeout(conferirDocumentos));
+  $('formulario').addEventListener('submit', (ev) => ev.preventDefault());
+  $('limpar').addEventListener('click', () => { $('formulario').reset(); iniciar(); atualizar(); $('empresa').focus(); });
+  $('imprimir').addEventListener('click', () => window.print());
+  const titulo = document.title; // o navegador sugere o título da página como nome do PDF
+  window.addEventListener('beforeprint', () => { document.title = ['RPA', texto('numero'), texto('nome')].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g, '-'); });
+  window.addEventListener('afterprint', () => { document.title = titulo; });
+  iniciar();
+  recuperar();
+  mesSugerido = mesDaData();
+  atualizar();
+})();
+</script>
+</body>
+</html>
